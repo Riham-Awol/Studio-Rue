@@ -1,0 +1,6 @@
+# Reproducible output from node scripts/build-pages.cjs
+/dist/designs/
+/dist/websites/
+/dist/professions/
+/dist/industries/
+/dist/.nojekyll

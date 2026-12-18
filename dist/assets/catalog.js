@@ -1,4 +1,4 @@
-/* Studio Rue catalog. Add professions to the appropriate sector; every role receives four independently structured layouts. */
+/* Studio Rue catalog. Add professions to the appropriate sector; every role receives ten independently structured layouts. */
 window.STUDIO = {
   brand:"Studio Rue",
   // Set your business email, contact URL and/or WhatsApp number (international digits, no +) before outreach.
@@ -7,7 +7,13 @@ window.STUDIO = {
     {id:"editorial",name:"The Editorial",type:"Quiet luxury",price:129,description:"Elegant typography, spacious image-led layout and a refined color palette."},
     {id:"minimal",name:"The Signature",type:"Minimal",price:79,description:"Clean, understated personal brand with a clear services-first layout."},
     {id:"bold",name:"The Statement",type:"Bold & colorful",price:149,description:"High-impact typography, modern color blocks and an energetic portfolio."},
-    {id:"noir",name:"The Noir",type:"Dark & modern",price:179,description:"Cinematic dark styling, immersive imagery and polished case-study cards."}
+    {id:"noir",name:"The Noir",type:"Dark & modern",price:179,description:"Cinematic dark styling, immersive imagery and polished case-study cards."},
+    {id:"gallery",name:"The Gallery",type:"Visual showcase",price:159,description:"An immersive, asymmetric photo-grid portfolio and gallery-first experience."},
+    {id:"monogram",name:"The Monogram",type:"Classic elegance",price:169,description:"Centered serif typography, delicate borders and an elegant signature brand."},
+    {id:"pop",name:"The Pop",type:"Playful & bright",price:139,description:"Rounded shapes, expressive display type and unexpected color combinations."},
+    {id:"grid",name:"The Grid",type:"Modern modular",price:179,description:"A highly structured bento layout with modular services and portfolio cards."},
+    {id:"horizon",name:"The Horizon",type:"Image-led modern",price:149,description:"A panoramic photograph with an oversized title and a clean modern composition."},
+    {id:"blueprint",name:"The Blueprint",type:"Technical & professional",price:159,description:"Precision typography, a sidebar-inspired layout and a streamlined capabilities guide."}
   ],
   sectors:[
     {id:"beauty",name:"Beauty & wellness",short:"Beauty",image:0,color:"#f2dfe1",description:"Artists, self-care and appointment-based businesses",roles:[
@@ -122,9 +128,36 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""
 window.ROLES=STUDIO.sectors.flatMap(sector=>sector.roles.map(([name,image,services,headline,features])=>({id:slug(name),name,image,services:services.split("|"),headline,features:features.split("|"),sector:sector.id,sectorName:sector.name,color:sector.color})));
 window.DESIGNS=ROLES.flatMap(role=>STUDIO.styles.map((style,index)=>({id:role.id+"-"+style.id,name:style.name,role,style,index,price:style.price})));
 window.getDesign = id => DESIGNS.find(x=>x.id===id);
-window.asset = image => "assets/photo-"+image+".webp";
+/* ROOT is set by the generated static pages. Legacy query URLs remain supported. */
+window.ROOT = documentSafeRoot();
+function documentSafeRoot(){ return typeof document !== "undefined" ? (document.documentElement.dataset.root || "./") : ""; }
+window.asset = image => ROOT+"assets/photo-"+image+".webp";
+window.designURL = d => ROOT+"designs/"+(typeof d==="string"?d:d.id)+"/";
+window.websiteURL = d => ROOT+"websites/"+(typeof d==="string"?d:d.id)+"/";
+window.professionURL = r => ROOT+"professions/"+(typeof r==="string"?r:r.id)+"/";
+window.industryURL = s => ROOT+"industries/"+(typeof s==="string"?s:s.id)+"/";
+window.requestURL = d => ROOT+"?design="+encodeURIComponent(typeof d==="string"?d:d.id)+"#request";
+window.currentDesignID = () => (typeof document !== "undefined" && document.documentElement.dataset.design) || new URLSearchParams(location.search).get("id");
+window.styleTheme = d => {
+  const sets={
+    editorial:[["#f7f1e8","#392d26","#79624b","#eee2d3"],["#f6edf1","#562f42","#915875","#ecd9e1"],["#e8eee7","#263e33","#526c54","#d6e3d4"]],
+    minimal:[["#ffffff","#172e3d","#337b88","#e5f0f3"],["#fff","#253b31","#527a61","#e7f2e7"],["#fbf9ff","#342b54","#7259a3","#ece6fa"]],
+    bold:[["#ffc96f","#25392b","#527048","#cbe99a"],["#fa947b","#2d2649","#541c8d","#e8e2ff"],["#add8f6","#182f46","#104c70","#f8dd82"]],
+    noir:[["#111815","#f4f2e8","#c9e49b","#1e2b24"],["#161626","#f1eaf8","#ddafff","#29253a"],["#151b24","#f0f6ff","#90d4ff","#202c3a"]],
+    gallery:[["#f8f5ef","#252323","#735635","#eae2d7"],["#f2f9f8","#193a3c","#4b746c","#dceae6"],["#fff5ee","#3e291c","#93623c","#f3dcc7"]],
+    monogram:[["#f8f1f0","#3b2632","#9a677f","#e8d9db"],["#f2f2e9","#353b29","#6b704c","#e4e5d4"],["#fff7e9","#55402a","#9d763f","#f0e1c9"]],
+    pop:[["#fff0c8","#2e2041","#5d307d","#efb3cb"],["#e4f4ff","#16284c","#255bb1","#d8d0f9"],["#ffe5da","#351e39","#78366f","#c6e9b7"]],
+    grid:[["#eff3f8","#142e45","#275f84","#dce8f2"],["#eff3ec","#20382f","#44725a","#d1e5d2"],["#f4eefc","#34274b","#655196","#e5d9fa"]],
+    horizon:[["#ffffff","#272a2b","#4c7776","#e0eae9"],["#f9f3e9","#3e3328","#90693f","#efe2cd"],["#f6f2fd","#302748","#6b4d95","#ebe1f9"]],
+    blueprint:[["#eaeef4","#192d48","#2357a3","#d8e4f9"],["#eeeae3","#2c3028","#55714c","#e0e6d7"],["#ebf5f2","#183a3b","#2e7770","#cbe4df"]]
+  };
+  const palette=sets[d.style.id]||sets.editorial;
+  let hash=0; for (const c of d.role.id) hash=(hash*31+c.charCodeAt(0))>>>0;
+  return palette[hash % palette.length];
+};
+window.themeStyle = d => { const [bg,fg,accent,panel]=styleTheme(d);return "--bg:"+bg+";--fg:"+fg+";--accent:"+accent+";--panel:"+panel; };
 window.brandName = d => {
-  const names=["Studio","Collective","Works","Atelier"];
+  const names=["Maison","Studio","Co.","Atelier","Gallery","House","Club","Works","Space","Lab"];
   const root=d.role.name.split(" ")[0];
-  return root==="Student"||root==="Job" ? "Alex Morgan" : ["Software","QA","Data","Cybersecurity","DevOps","Product","Project"].includes(root) ? "Alex Morgan" : d.index===0 ? "Maison "+root : d.index===1 ? root+" Studio" : d.index===2 ? root+" & Co." : "The "+root+" "+names[d.index];
+  return root==="Student"||root==="Job" ? "Alex Morgan" : ["Software","QA","Data","Cybersecurity","DevOps","Product","Project"].includes(root) ? "Alex Morgan" : d.index===0 ? "Maison "+root : d.index===1 ? root+" Studio" : d.index===2 ? root+" & Co." : "The "+root+" "+(names[d.index]||"Studio");
 };
