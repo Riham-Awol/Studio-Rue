@@ -249,3 +249,4 @@ body.journal{--head:Georgia,'Times New Roman',serif}
  .spotlight-message{padding:20px}.index-avatar{width:85px}
  .index-item{padding:12px}
 }
+html[lang=am] body{--head:Nyala,"Noto Sans Ethiopic",sans-serif;--body:Nyala,"Noto Sans Ethiopic",Arial,sans-serif}html[lang=am] h1,html[lang=am] h2{letter-spacing:0;line-height:1.18}html[lang=am] .kicker{letter-spacing:0}html[lang=am] .demo-brand{letter-spacing:0}

@@ -41,3 +41,6 @@ html[data-page=industry] main{display:flex;flex-direction:column}html[data-page=
 .design-card:hover .live-cover{transform:scale(1.015)}
 .preview-thumb{background:#e7ebe1;padding:16px}
 @media(max-width:540px){.preview-thumb{padding:14px}}
+.rue-language{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:36px;padding:8px 12px;border:1px solid #9ba994;border-radius:4px;color:#20382e;background:#fbfcf7;font-size:13px;font-weight:650;white-space:nowrap}.rue-language:hover{background:#e9efe1}
+html[lang=am]{--serif:Nyala,"Noto Sans Ethiopic",sans-serif;--sans:Nyala,"Noto Sans Ethiopic",Arial,sans-serif}html[lang=am] h1,html[lang=am] h2{letter-spacing:0;line-height:1.16}html[lang=am] .wordmark{font-family:Georgia,serif}html[lang=am] .eyebrow{letter-spacing:0}
+@media(max-width:720px){.topbar .rue-language{margin-left:auto;margin-right:9px;order:1}.topbar .menu-toggle{order:2}.preview-bar .rue-language{padding:7px 9px;min-height:31px}}

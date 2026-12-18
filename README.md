@@ -27,3 +27,9 @@ Create a new repository, then push this source to it. The static files are in `d
 ## Verification
 
 Run `node scripts/build-pages.cjs`, then `node tests/catalog.test.cjs` to validate the catalogue and all routes/assets. Use the demo controls to preview on desktop/mobile, test saved designs and search, and prepare a sample inquiry before launch.
+
+## Client customization & self-hosting
+
+Every demo includes a **Customize** action. Select English or Amharic in the showroom or preview toolbar. The language-specific editor lets visitors edit the brand name, website title, headings, paragraphs, calls to action, navigation, footer, field labels and placeholders, link destinations, and each photo independently (PNG/JPG/WebP/GIF up to 5 MB). Drafts are saved in the visitor's browser using IndexedDB, separately per design and language; they are not shared or synced and can be reset. The original showroom remains unchanged.
+
+**Download website** produces a ZIP with a self-contained `index.html` (including CSS, media, and interactions), `vercel.json`, and hosting instructions. Clients can deploy independently to Vercel by downloading/extracting the ZIP and opening the Vercel new project page. They can choose a project folder if offered or upload the extracted files to their own GitHub repository and import it. No build is required. No hosting credentials are collected. The exported website contains the selected language and edited content, not both language versions. Contact forms use mailto links to open a visitor's mail application with an inquiry draft, if the client configures an email; no server-side inbox or booking system is included.

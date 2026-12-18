@@ -54,3 +54,9 @@ for(const d of designs){
 }
 assert.equal(headerClasses.size,15);assert.equal(footerClasses.size,15);
 console.log("PASS: all",designs.length,"sample templates rendered with 15 header and 15 footer variants; navigation, personalization links and exact cover/header/hero markup validated.");
+const locales={window:{}};locales.window=locales;vm.createContext(locales);vm.runInContext(fs.readFileSync(path.join(base,"assets/amharic-roles.js"),"utf8"),locales);
+assert.equal(Object.keys(locales.RUE_ROLES_AM).length,roles.length);
+for(const role of roles){const words=locales.RUE_ROLES_AM[role.id]?.split("|");assert.equal(words?.length,9,role.id+" localized name, headline, 4 services and 3 features");assert(words.every(Boolean))}
+for(const d of designs){const html=fs.readFileSync(path.join(base,"designs",d.id,"index.html"),"utf8");assert(html.includes('id="edit-design"'));assert(html.includes('id="edit-fields"'));assert(html.includes('href="https://vercel.com/new"'));assert(html.includes('../../assets/editor.js'));assert(html.includes('../../assets/i18n.js'))}
+for(const filename of ["assets/editor.css","assets/editor.js","assets/i18n.js","assets/amharic-roles.js"])assert(fs.existsSync(path.join(base,filename)),filename);
+console.log("PASS: all 90 professions localized with role-specific copy; all 1350 preview routes include customization and self-hosting controls.");
