@@ -1,4 +1,4 @@
-/* Studio Rue catalog. Add professions to the appropriate sector; every role receives ten independently structured layouts. */
+/* Studio Rue catalog. Add professions to the appropriate sector; every role receives fifteen independently structured layouts. */
 window.STUDIO = {
   brand:"Studio Rue",
   // Set your business email, contact URL and/or WhatsApp number (international digits, no +) before outreach.
@@ -13,7 +13,12 @@ window.STUDIO = {
     {id:"pop",name:"The Pop",type:"Playful & bright",price:139,description:"Rounded shapes, expressive display type and unexpected color combinations."},
     {id:"grid",name:"The Grid",type:"Modern modular",price:179,description:"A highly structured bento layout with modular services and portfolio cards."},
     {id:"horizon",name:"The Horizon",type:"Image-led modern",price:149,description:"A panoramic photograph with an oversized title and a clean modern composition."},
-    {id:"blueprint",name:"The Blueprint",type:"Technical & professional",price:159,description:"Precision typography, a sidebar-inspired layout and a streamlined capabilities guide."}
+    {id:"blueprint",name:"The Blueprint",type:"Technical & professional",price:159,description:"Precision typography, a sidebar-inspired layout and a streamlined capabilities guide."},
+    {id:"split",name:"The Split",type:"Architectural split screen",price:159,description:"A striking full-height image beside a color-blocked introduction and direct service navigation."},
+    {id:"spotlight",name:"The Spotlight",type:"Immersive cinematic",price:189,description:"An edge-to-edge image with a centered, high-contrast message and immersive portfolio experience."},
+    {id:"journal",name:"The Journal",type:"Modern print editorial",price:169,description:"A publication-style masthead, layered feature story, and structured newspaper-inspired columns."},
+    {id:"pulse",name:"The Pulse",type:"Expressive graphic design",price:179,description:"High-impact typography, offset color bands and a distinctive collage of service blocks."},
+    {id:"index",name:"The Index",type:"Portfolio directory",price:149,description:"A compact personal profile and browsable service or project directory with a clear information hierarchy."}
   ],
   sectors:[
     {id:"beauty",name:"Beauty & wellness",short:"Beauty",image:0,color:"#f2dfe1",description:"Artists, self-care and appointment-based businesses",roles:[
@@ -149,7 +154,12 @@ window.styleTheme = d => {
     pop:[["#fff0c8","#2e2041","#5d307d","#efb3cb"],["#e4f4ff","#16284c","#255bb1","#d8d0f9"],["#ffe5da","#351e39","#78366f","#c6e9b7"]],
     grid:[["#eff3f8","#142e45","#275f84","#dce8f2"],["#eff3ec","#20382f","#44725a","#d1e5d2"],["#f4eefc","#34274b","#655196","#e5d9fa"]],
     horizon:[["#ffffff","#272a2b","#4c7776","#e0eae9"],["#f9f3e9","#3e3328","#90693f","#efe2cd"],["#f6f2fd","#302748","#6b4d95","#ebe1f9"]],
-    blueprint:[["#eaeef4","#192d48","#2357a3","#d8e4f9"],["#eeeae3","#2c3028","#55714c","#e0e6d7"],["#ebf5f2","#183a3b","#2e7770","#cbe4df"]]
+    blueprint:[["#eaeef4","#192d48","#2357a3","#d8e4f9"],["#eeeae3","#2c3028","#55714c","#e0e6d7"],["#ebf5f2","#183a3b","#2e7770","#cbe4df"]],
+    split:[["#f0e9de","#322a23","#936341","#d7bd9f"],["#e5eeed","#213d41","#3b7774","#b7d1cd"],["#f6edf3","#462b43","#865a7d","#ddc4d5"]],
+    spotlight:[["#171b24","#f9f7f0","#e3bf80","#292f3b"],["#182d29","#f8f5e9","#b7d6a6","#29463c"],["#291d2b","#fdf2f8","#e6b4cb","#493248"]],
+    journal:[["#fbf8ef","#272822","#93744b","#eae4d6"],["#f5f2ee","#242f3b","#356c83","#dbe5e7"],["#fbf0ef","#4a282b","#a65956","#f1d9d4"]],
+    pulse:[["#fff5de","#291d35","#8e3a72","#ffbb85"],["#f2f5de","#212d35","#23694f","#c5e67f"],["#eef0ff","#23234d","#4e4cb0","#f7c9eb"]],
+    index:[["#eff4f6","#1c3447","#316d86","#dbe8ee"],["#f3f1e7","#303a2b","#64764d","#e3e8d1"],["#f6f0f5","#442c46","#8e5882","#eadbea"]]
   };
   const palette=sets[d.style.id]||sets.editorial;
   let hash=0; for (const c of d.role.id) hash=(hash*31+c.charCodeAt(0))>>>0;
@@ -157,7 +167,7 @@ window.styleTheme = d => {
 };
 window.themeStyle = d => { const [bg,fg,accent,panel]=styleTheme(d);return "--bg:"+bg+";--fg:"+fg+";--accent:"+accent+";--panel:"+panel; };
 window.brandName = d => {
-  const names=["Maison","Studio","Co.","Atelier","Gallery","House","Club","Works","Space","Lab"];
+  const names=["Maison","Studio","Co.","Atelier","Gallery","House","Club","Works","Space","Lab","Collective","Studio","Journal","Creative","Practice"];
   const root=d.role.name.split(" ")[0];
   return root==="Student"||root==="Job" ? "Alex Morgan" : ["Software","QA","Data","Cybersecurity","DevOps","Product","Project"].includes(root) ? "Alex Morgan" : d.index===0 ? "Maison "+root : d.index===1 ? root+" Studio" : d.index===2 ? root+" & Co." : "The "+root+" "+(names[d.index]||"Studio");
 };

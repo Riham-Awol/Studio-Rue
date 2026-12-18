@@ -5,26 +5,21 @@ const page=document.documentElement.dataset.page||"home";
 const fixedRole=ROLES.find(r=>r.id===document.documentElement.dataset.role);
 const fixedSector=STUDIO.sectors.find(s=>s.id===document.documentElement.dataset.sector);
 const roleParam=ROLES.find(r=>r.id===params.get("role"));
-const state={sector:fixedRole?.sector||fixedSector?.id||(STUDIO.sectors.some(x=>x.id===params.get("sector"))?params.get("sector"):""),role:fixedRole?.id||roleParam?.id||"",style:"",query:"",limit:12,onlySaved:false,sort:"featured"};
+const state={sector:fixedRole?.sector||fixedSector?.id||(STUDIO.sectors.some(x=>x.id===params.get("sector"))?params.get("sector"):""),role:fixedRole?.id||roleParam?.id||"",style:"",query:"",limit:STUDIO.styles.length,onlySaved:false,sort:"featured"};
 let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem("studio-rue-saved")||"[]"))}catch{}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const mini=d=>{
- const img=`<img src="${asset(d.role.image)}" alt="" loading="lazy">`;
- const copy=`<div class="mini-text"><h4>${esc(d.role.headline)}</h4><small>${esc(d.role.name)}</small><span class="mini-cta">Explore my work</span></div>`;
- const extras={
-  gallery:`${copy}<div class="mini-mosaic">${img}${img}${img}</div>`,
-  monogram:`<div class="mini-flank">${img}</div><div class="mini-center"><span class="mini-monogram">${esc(brandName(d).slice(0,2).toUpperCase())}</span>${copy}</div><div class="mini-flank">${img}</div>`,
-  pop:`${copy}<div class="mini-pop">${img}<b>✳</b></div>`,
-  grid:`<div class="mini-bento-copy">${copy}</div><div class="mini-bento-photo">${img}</div><div class="mini-bento-services">${esc(d.role.services.slice(0,2).join(" · "))}</div>`,
-  horizon:`<div class="mini-pan-head">${copy}</div><div class="mini-pan-img">${img}</div>`,
-  blueprint:`<div class="mini-rail">◆<small>Work<br>Services<br>About</small></div><div class="mini-blue-copy">${copy}</div><div class="mini-blue-img">${img}</div>`
- };
- return `<div class="mini ${d.style.id}" style="${themeStyle(d)}" aria-hidden="true"><div class="mini-nav"><b>${esc(brandName(d))}</b><span>About &nbsp; Work &nbsp; Contact</span></div><div class="mini-content">${extras[d.style.id]||copy+img}</div><div class="mini-footer"><span>${esc(d.role.features[0])}</span><span>${esc(d.role.features[1])}</span><span>${esc(d.role.features[2])}</span></div></div>`;
-};
+// Render the exact live header and first screen at a fixed desktop viewport.
+ // This is not a separately drawn facsimile: every cover shares the real demo's HTML/CSS.
+const cover=(d,eager=false)=>`<span class="live-cover" aria-hidden="true" style="${themeStyle(d)}"><iframe class="cover-frame" src="${websiteURL(d)}?preview=1&cover=1&v=collection-1" title="" tabindex="-1" inert loading="${eager?"eager":"lazy"}"></iframe></span>`;
+const coverResize=new ResizeObserver(entries=>entries.forEach(({target})=>target.style.setProperty("--cover-scale",String(target.clientWidth/1280))));
+function fitCovers(){
+ coverResize.disconnect();
+ document.querySelectorAll(".live-cover").forEach(el=>{el.style.setProperty("--cover-scale",String(el.clientWidth/1280));coverResize.observe(el)});
+}
 $("#hero-count").textContent=DESIGNS.length+"";
 $("#hero-careers").textContent=ROLES.length+"";
 $("#year").textContent=new Date().getFullYear();
-$("#hero-art").innerHTML=["nail-technician-monogram","video-editor-noir","ugc-creator-pop"].map(id=>`<a class="hero-demo" href="${designURL(id)}" aria-label="Preview ${esc(getDesign(id).role.name)} design">${mini(getDesign(id))}</a>`).join("");
+$("#hero-art").innerHTML=["nail-technician-monogram","video-editor-noir","ugc-creator-pop"].map(id=>`<a class="hero-demo" href="${designURL(id)}" aria-label="Preview ${esc(getDesign(id).role.name)} design">${cover(getDesign(id),true)}</a>`).join("");
 $("#sector-grid").innerHTML=STUDIO.sectors.map(s=>`<a class="sector-card" href="${industryURL(s)}"><img src="${asset(s.image)}" alt="" loading="lazy"><div class="sector-body"><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p><span class="sector-count">${s.roles.length} professions · ${s.roles.length*STUDIO.styles.length} designs</span></div></a>`).join("");
 if(fixedSector||page==="industries"){
  const set=fixedSector?ROLES.filter(r=>r.sector===fixedSector.id):ROLES;
@@ -48,21 +43,22 @@ function render(){
  const query=state.query.trim().toLowerCase();
  let d=DESIGNS.filter(d=>(!state.sector||d.role.sector===state.sector)&&(!state.role||d.role.id===state.role)&&(!state.style||d.style.id===state.style)&&(!state.onlySaved||saved.has(d.id))&&(!query||[d.role.name,d.name,d.style.type,d.role.sectorName,d.role.headline,...d.role.services].join(" ").toLowerCase().includes(query)));
  if(state.sort==="low")d.sort((a,b)=>a.price-b.price);if(state.sort==="high")d.sort((a,b)=>b.price-a.price);if(state.sort==="az")d.sort((a,b)=>(a.role.name+a.name).localeCompare(b.role.name+b.name));
- if(state.sort==="featured"&&!state.role&&!query&&!state.onlySaved&&!state.style){const featured=["nail-technician-monogram","ugc-creator-pop","video-editor-noir","software-developer-blueprint","wedding-planner-gallery","social-media-manager-grid","photographer-horizon","hair-stylist-editorial","personal-trainer-bold","fashion-designer-minimal","qa-engineer-grid","real-estate-agent-horizon"];const priority=x=>featured.includes(x.id)?featured.indexOf(x.id):100+x.index;d.sort((a,b)=>priority(a)-priority(b))}
+ if(state.sort==="featured"&&!state.role&&!query&&!state.onlySaved&&!state.style){const featured=["nail-technician-monogram","ugc-creator-pop","video-editor-noir","software-developer-blueprint","wedding-planner-gallery","social-media-manager-grid","photographer-horizon","hair-stylist-editorial","personal-trainer-bold","fashion-designer-minimal","qa-engineer-index","real-estate-agent-split","video-editor-spotlight","ugc-creator-pulse","makeup-artist-journal"];const priority=x=>featured.includes(x.id)?featured.indexOf(x.id):100+x.index;d.sort((a,b)=>priority(a)-priority(b))}
  $("#results-count").textContent=`Showing ${Math.min(d.length,state.limit)} of ${d.length} designs`;
  $("#favorites-toggle").setAttribute("aria-pressed",String(state.onlySaved));$("#favorites-toggle").textContent=(state.onlySaved?"♥":"♡")+" Saved designs ("+saved.size+")";
- $("#design-grid").innerHTML=d.slice(0,state.limit).map(d=>`<article class="design-card"><a class="preview-thumb" href="${designURL(d)}" style="background:${d.role.color}" aria-label="Preview ${esc(d.name)} for ${esc(d.role.name)}">${mini(d)}</a><button class="save-design" data-save="${d.id}" aria-pressed="${saved.has(d.id)}" aria-label="${saved.has(d.id)?"Remove saved":"Save"} ${esc(d.name)} for ${esc(d.role.name)}">${saved.has(d.id)?"♥":"♡"}</button><div class="design-info"><div class="tagline"><a href="${professionURL(d.role)}">${esc(d.role.name)}</a><span>${esc(d.style.type)}</span></div><h3>${esc(d.name)}</h3><p>${esc(d.role.features.join(" · "))}</p><div class="card-bottom"><span class="price">From $${d.price}</span><a class="btn btn-dark" href="${designURL(d)}">Live preview</a><a class="btn btn-outline" href="${requestURL(d)}">Choose</a></div></div></article>`).join("")||'<div class="empty"><h3>No designs found</h3><p>Try another search or reset the filters.</p></div>';
+ $("#design-grid").innerHTML=d.slice(0,state.limit).map(d=>`<article class="design-card"><a class="preview-thumb" href="${designURL(d)}" style="background:${d.role.color}" aria-label="Preview ${esc(d.name)} for ${esc(d.role.name)}">${cover(d)}</a><button class="save-design" data-save="${d.id}" aria-pressed="${saved.has(d.id)}" aria-label="${saved.has(d.id)?"Remove saved":"Save"} ${esc(d.name)} for ${esc(d.role.name)}">${saved.has(d.id)?"♥":"♡"}</button><div class="design-info"><div class="tagline"><a href="${professionURL(d.role)}">${esc(d.role.name)}</a><span>${esc(d.style.type)}</span></div><h3>${esc(d.name)}</h3><p>${esc(d.role.features.join(" · "))}</p><div class="card-bottom"><span class="price">From $${d.price}</span><a class="btn btn-dark" href="${designURL(d)}">Live preview</a><a class="btn btn-outline" href="${requestURL(d)}">Choose</a></div></div></article>`).join("")||'<div class="empty"><h3>No designs found</h3><p>Try another search or reset the filters.</p></div>';
  $("#load-more").hidden=d.length<=state.limit;
+ fitCovers();
 }
-function refresh(){state.limit=12;renderFilters();render();updateURL()}
+function refresh(){state.limit=STUDIO.styles.length;renderFilters();render();updateURL()}
 $("#category-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b){if(fixedRole||fixedSector){location.href=b.dataset.category?industryURL(b.dataset.category):ROOT+"designs/";return;}state.sector=b.dataset.category;state.role="";refresh()}});
 $("#role-filter").addEventListener("change",e=>{if(e.target.value){location.href=professionURL(e.target.value);return;}if(fixedRole){location.href=industryURL(fixedRole.sector);return;}state.role=e.target.value;refresh()});
 $("#style-filter").addEventListener("change",e=>{state.style=e.target.value;refresh()});
 $("#sort").addEventListener("change",e=>{state.sort=e.target.value;refresh()});
-$("#search").addEventListener("input",e=>{state.query=e.target.value;state.limit=12;render()});
-$("#favorites-toggle").addEventListener("click",()=>{state.onlySaved=!state.onlySaved;state.limit=12;render()});
-$("#reset-filters").addEventListener("click",()=>{Object.assign(state,{sector:fixedRole?.sector||fixedSector?.id||"",role:fixedRole?.id||"",style:"",query:"",limit:12,onlySaved:false,sort:"featured"});$("#search").value="";$("#style-filter").value="";$("#sort").value="featured";refresh()});
-$("#load-more").addEventListener("click",()=>{state.limit+=12;render()});
+$("#search").addEventListener("input",e=>{state.query=e.target.value;state.limit=STUDIO.styles.length;render()});
+$("#favorites-toggle").addEventListener("click",()=>{state.onlySaved=!state.onlySaved;state.limit=STUDIO.styles.length;render()});
+$("#reset-filters").addEventListener("click",()=>{Object.assign(state,{sector:fixedRole?.sector||fixedSector?.id||"",role:fixedRole?.id||"",style:"",query:"",limit:STUDIO.styles.length,onlySaved:false,sort:"featured"});$("#search").value="";$("#style-filter").value="";$("#sort").value="featured";refresh()});
+$("#load-more").addEventListener("click",()=>{state.limit+=STUDIO.styles.length;render()});
 $("#design-grid").addEventListener("click",e=>{const b=e.target.closest("[data-save]");if(!b)return;const id=b.dataset.save;if(saved.has(id))saved.delete(id);else saved.add(id);try{localStorage.setItem("studio-rue-saved",JSON.stringify([...saved]))}catch{};render()});
 const design=getDesign(params.get("design"));
 if(design){$("#request-design").value=design.name+" — "+design.role.name+" ("+design.id+")";$("#request-profession").value=design.role.id}

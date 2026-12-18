@@ -4,7 +4,7 @@ if(!design){location.replace(ROOT+"designs/")}else{
  document.title=design.role.name+" · "+design.name+" | Studio Rue";
  document.querySelector("#preview-name").textContent=design.name;
  document.querySelector("#preview-role").textContent=design.role.name+" · From $"+design.price;
- document.querySelector("#demo-frame").src=websiteURL(design)+"?preview=1";
+ document.querySelector("#demo-frame").src=websiteURL(design)+"?preview=1&v=collection-1";
  document.querySelector("#back-to-studio").href=professionURL(design.role);
  document.querySelector("#open-website").href=websiteURL(design);
  document.querySelector("#choose-design").href=requestURL(design);
