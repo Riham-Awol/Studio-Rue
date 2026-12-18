@@ -9,8 +9,21 @@ if(!design){location.replace(ROOT+"designs/")}else{
  document.querySelector("#open-website").href=websiteURL(design);
  document.querySelector("#choose-design").href=requestURL(design);
  const stage=document.querySelector(".preview-stage");
+ const device=stage.querySelector(".device");
+ function fitPhone(){
+  if(!stage.classList.contains("is-iphone"))return;
+  const css=getComputedStyle(stage);
+  // Leave room for the physical frame's outer rim and buttons.
+  const width=stage.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-12;
+  const height=stage.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)-12;
+  const scale=Math.min(1,Math.max(.01,Math.min(width/device.offsetWidth,height/device.offsetHeight)));
+  stage.style.setProperty("--phone-scale",String(scale));
+ }
+ const resizeObserver=new ResizeObserver(fitPhone);
+ resizeObserver.observe(stage);
  function setDevice(mobile){
   stage.classList.toggle("is-iphone",mobile);
+  if(mobile)fitPhone();else stage.style.removeProperty("--phone-scale");
   document.querySelectorAll("[data-size]").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.size===(mobile?"mobile":"desktop"))));
  }
  document.querySelectorAll("[data-size]").forEach(b=>b.addEventListener("click",()=>setDevice(b.dataset.size==="mobile")));

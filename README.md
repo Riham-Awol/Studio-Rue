@@ -9,7 +9,7 @@ node scripts/build-pages.cjs
 python -m http.server 8000 --directory dist
 ```
 
-Visit http://localhost:8000. All designs have clean static routes: `designs/<profession>-<style>/` for the desktop/iPhone preview and `websites/<profession>-<style>/` for the standalone website. The older query-string links still work. Browse `designs/`, `industries/`, individual industries and `professions/<profession>/`.
+Visit http://localhost:8000. All designs have clean static routes: `designs/<profession>-<style>/` for the desktop/iPhone preview and `websites/<profession>-<style>/` for the standalone website. The iPhone simulator always renders each demo at a 393 × 852 CSS-pixel screen size; its entire frame scales uniformly to fit smaller browser windows, so the mobile layout is never shortened or squeezed. The older query-string links still work. Browse `designs/`, `industries/`, individual industries and `professions/<profession>/`.
 
 ## Customizing the showroom
 
