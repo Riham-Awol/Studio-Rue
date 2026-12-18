@@ -17,7 +17,7 @@ Visit http://localhost:8000. All designs have clean static routes: `designs/<pro
 - Fill in `STUDIO.contact.email`, `STUDIO.contact.whatsapp` (international digits without +), or `STUDIO.contact.url` with your real business contact information. Until configured, the project inquiry form prepares a **copyable/downloadable brief**; it does not submit messages.
 - Change the studio name and pricing in `dist/index.html`.
 - Demos contain clearly labeled example content and AI-generated illustrative imagery. Replace images and samples with each client's own approved material. The demo inquiry forms are simulations, not live bookings.
-- Each of the 90 professions has ten layouts: Editorial, Signature, Statement, Noir, Gallery, Monogram, Pop, Grid, Horizon and Blueprint. They use distinct hero compositions, section arrangements and palettes. Shared source makes it easy to extend the collection (900 designs).
+- Each of the 90 professions has ten layouts: Editorial, Signature, Statement, Noir, Gallery, Monogram, Pop, Grid, Horizon and Blueprint. They use distinct hero compositions, section arrangements, palettes, responsive headers and footers. The hero adjusts to the measured height of each navigation treatment, including the iPhone safe area. Shared source makes it easy to extend the collection (900 designs).
 - Suggested starting prices and packages can be adjusted before launch.
 
 ## GitHub Pages deployment

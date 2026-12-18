@@ -17,5 +17,33 @@ for(const r of roles)assert(fs.existsSync(path.join(base,"professions",r.id,"ind
 for(const s of ctx.STUDIO.sectors)assert(fs.existsSync(path.join(base,"industries",s.id,"index.html")));
 assert(fs.existsSync(path.join(base,"designs","index.html")));
 assert(fs.existsSync(path.join(base,"industries","index.html")));
-for(const name of ["index.html","demo.html","sample.html","assets/style.css","assets/demo.css","assets/sample.css","assets/app.js","assets/demo.js","assets/sample.js"])assert(fs.existsSync(path.join(base,name)),name);
+for(const name of ["index.html","demo.html","sample.html","assets/style.css","assets/demo.css","assets/sample.css","assets/sample-chrome.css","assets/app.js","assets/demo.js","assets/sample.js"])assert(fs.existsSync(path.join(base,name)),name);
 console.log("PASS:",roles.length,"professions,",designs.length,"design routes,",ctx.STUDIO.sectors.length,"industry categories; all dedicated URLs, IDs, role services, styles, features and local assets validated.");
+
+// Render every sample's shared JavaScript against a small DOM stub so template
+// construction and header/footer links are verified for all professions.
+const sampleSource=new vm.Script(fs.readFileSync(path.join(base,"assets/sample.js"),"utf8"));
+const headerClasses=new Set(),footerClasses=new Set();
+for(const d of designs){
+ const root={innerHTML:""};
+ const stub={offsetHeight:74,addEventListener(){}};
+ const document={body:{style:{setProperty(){}},className:""},querySelector:s=>s==="#root"?root:stub,querySelectorAll:()=>[]};
+ const scope={document,location:{search:"?preview=1"},URLSearchParams,ResizeObserver:class{observe(){}},
+  currentDesignID:()=>d.id,getDesign:ctx.getDesign,brandName:ctx.brandName,asset:ctx.asset,
+  STUDIO:ctx.STUDIO,themeStyle:ctx.themeStyle,requestURL:ctx.requestURL};
+ sampleSource.runInNewContext(scope);
+ const header=root.innerHTML.match(/<header class="demo-nav (.*?)">[\s\S]*?<\/header>/);
+ const footer=root.innerHTML.match(/<footer class="demo-footer (.*?)">[\s\S]*?<\/footer>/);
+ assert(header&&footer,d.id+" has header and footer");
+ assert.equal(header[1],"header-"+d.style.id);assert.equal(footer[1],"footer-"+d.style.id);
+ for(const link of ["#work","#services","#about","#contact"]){
+  assert(header[0].includes('href="'+link+'"'),d.id+" header "+link);
+  assert(footer[0].includes('href="'+link+'"'),d.id+" footer "+link);
+ }
+ assert(footer[0].includes("Personalize this design"));
+ assert(footer[0].includes("Illustrative website demo"));
+ assert(!root.innerHTML.includes("undefined"),d.id+" resolved template");
+ headerClasses.add(header[1]);footerClasses.add(footer[1]);
+}
+assert.equal(headerClasses.size,10);assert.equal(footerClasses.size,10);
+console.log("PASS: all",designs.length,"sample templates rendered with 10 header and 10 footer variants; navigation and personalization links validated.");

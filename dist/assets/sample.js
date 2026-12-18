@@ -17,7 +17,28 @@ if(!d){document.querySelector("#root").innerHTML='<div class="missing"><h1>Desig
  document.body.className=s.id+" sector-"+r.sector+(new URLSearchParams(location.search).has("preview")?" preview-embed":"");
  document.body.style.cssText=themeStyle(d);
  document.title=brand+" — "+r.name;
- const nav=`<header class="demo-nav"><a class="demo-brand" href="#top">${esc(brand)}<span>.</span></a><nav aria-label="Demo site"><a href="#work">${esc(workLabel)}</a><a href="#services">${isCareer?"Skills":"Services"}</a><a href="#about">About</a></nav><a class="demo-button nav-book" href="#contact">${isCareer?"Contact":"Inquire"}</a></header>`;
+ const initials=esc(brand.split(" ").filter(Boolean).map(x=>x[0]).join("").slice(0,2));
+ const servicesName=isCareer?"Skills":"Services";
+ const workName=isCareer?"Projects":"Work";
+ const primaryLinks=[[workName,"#work"],[servicesName,"#services"],["About","#about"]];
+ const navItems=items=>items.map(([label,url])=>`<a href="${url}">${esc(label)}</a>`).join("");
+ const navLinks=(items=primaryLinks)=>`<nav class="site-links" aria-label="Demo site">${navItems(items)}</nav>`;
+ const contactLink=(text=isCareer?"Contact":"Inquire",cls="demo-button nav-book")=>`<a class="${cls}" href="#contact">${text}</a>`;
+ const logo=(kind="plain",role=false)=>`<a class="demo-brand brand-kind-${kind}" href="#top">${kind==="mark"?`<span class="brand-mark" aria-hidden="true">${initials}</span>`:kind==="symbol"?'<span class="brand-symbol" aria-hidden="true">✳</span>':kind==="technical"?'<span class="brand-symbol" aria-hidden="true">◆</span>':""}<span class="brand-copy"><span class="brand-name">${esc(brand)}<span class="brand-dot">.</span></span>${role?`<small>${esc(r.name)}</small>`:""}</span></a>`;
+ const mobileMenu=()=>`<details class="mobile-menu"><summary>Menu <span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation">${navItems([...primaryLinks,["Contact","#contact"]])}</nav></details>`;
+ const navs={
+  editorial:`${logo("plain",true)}${navLinks()}${contactLink()}`,
+  minimal:`${logo("plain")}${navLinks()}${contactLink("Contact","nav-book text-book")}${mobileMenu()}`,
+  bold:`${logo("plain")}${navLinks()}${contactLink("Let's talk")}`,
+  noir:`${logo("mark")}${navLinks()}${contactLink("Contact","demo-button nav-book outline-book")}${mobileMenu()}`,
+  gallery:`<div class="gallery-header-top">${logo("plain")}<span class="header-role">${esc(r.name)}</span></div><div class="gallery-header-bottom">${navLinks()}${contactLink("Contact","nav-book text-book")}</div>`,
+  monogram:`${logo("mark")}<nav class="site-links" aria-label="Demo site">${navItems([...primaryLinks,["Contact","#contact"]])}</nav>`,
+  pop:`${logo("symbol")}${navLinks()}${contactLink("Say hello")}`,
+  grid:`${logo("plain",true)}${navLinks()}${contactLink("Contact")}`,
+  horizon:`<div class="horizon-header-top">${logo("plain")}<span class="header-role">${esc(r.name)}</span></div><div class="horizon-header-bottom">${navLinks()}${contactLink("Contact","nav-book text-book")}</div>`,
+  blueprint:`${logo("technical",true)}${navLinks()}${contactLink("Contact")}`
+ };
+ const nav=`<header class="demo-nav header-${s.id}">${navs[s.id]}</header>`;
  const kicker=`<p class="kicker">${esc(r.name)} · Independent ${isCareer?"professional":"studio"}</p>`;
  const title=`<h1>${headline}<span>.</span></h1>`;
  const intro=`<p class="lead">${esc(lead)}</p>`;
@@ -43,7 +64,35 @@ if(!d){document.querySelector("#root").innerHTML='<div class="missing"><h1>Desig
  const about=`<section class="sample-section about" id="about"><div class="about-image"><img src="${img}" alt="Illustrative brand imagery" loading="lazy"></div><div class="about-copy"><p class="kicker">About</p><h2>${isCareer?"More than a résumé.":"Thoughtful work. A personal touch."}</h2><p>This is where your story comes to life. Introduce yourself, describe your background and share what inspires your work as a ${esc(r.name.toLowerCase())}.</p><p>Present your values, expertise and unique approach in your own words.</p><a class="demo-button" href="#contact">Let's connect</a></div></section>`;
  const contact=`<section class="sample-section contact" id="contact"><div><p class="kicker">${esc(contactLabel)}</p><h2>${isCareer?"Let's connect.":"Let's create something together."}</h2><p>Tell us what you have in mind. In a customized site, this form can connect to your preferred inquiry or booking service.</p></div><form id="sample-contact"><label>Name<input required placeholder="Your name" autocomplete="name"></label><label>Email<input required type="email" placeholder="Email address" autocomplete="email"></label><label>${isCareer?"Topic":"Service"}<select id="sample-service"><option>General inquiry</option>${r.services.map(a=>`<option>${esc(a)}</option>`).join("")}</select></label><label>Message<textarea required rows="3" placeholder="Tell me more…"></textarea></label><button class="demo-button" type="submit">Preview inquiry</button><p class="form-status" id="sample-status" aria-live="polite">Demo mode — no message is sent.</p></form></section>`;
  const orders={editorial:about+services+work,minimal:services+work+about,bold:work+services+about,noir:work+about+services,gallery:work+services+about,monogram:about+work+services,pop:services+about+work,grid:services+work+about,horizon:work+about+services,blueprint:services+about+work};
- document.querySelector("#root").innerHTML=nav+h[s.id]+orders[s.id]+contact+`<footer class="demo-footer"><a href="#top" class="demo-brand">${esc(brand)}.</a><p>Illustrative website demo by Studio Rue</p><a href="${requestURL(d)}" target="_top">Personalize this design</a></footer><dialog id="work-dialog"><div id="dialog-body"></div><button class="demo-button" id="close-dialog" type="button">Close</button></dialog>`;
+ const footerBrand=(kind="plain")=>`<div class="footer-identity">${logo(kind)}<p class="footer-role">${esc(r.name)}</p></div>`;
+ const footerLinks=(title,items)=>`<nav class="footer-links" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${navItems(items)}</nav>`;
+ const footerExplore=()=>footerLinks("Explore",[[workLabel,"#work"],[servicesName,"#services"],["About","#about"],["Contact","#contact"]]);
+ const footerServices=()=>footerLinks(isCareer?"Expertise":"Services",r.services.slice(0,3).map(a=>[a,"#services"]));
+ const footerInline=()=>`<nav class="footer-inline" aria-label="Footer navigation">${navItems([...primaryLinks,["Contact","#contact"]])}</nav>`;
+ const footerMeta=`<div class="footer-meta"><p>Illustrative website demo by Studio Rue</p><a href="${requestURL(d)}" target="_top">Personalize this design</a></div>`;
+ const footerCTA=(heading="Let's connect.",button="Get in touch")=>`<div class="footer-cta"><h2>${heading}</h2><a class="demo-button" href="#contact">${button}</a></div>`;
+ const footerArt=(cls="")=>`<div class="footer-art ${cls}" aria-hidden="true"><img loading="lazy" src="${img}" alt=""></div>`;
+ const footers={
+  editorial:`<div class="footer-editorial-main">${footerBrand()}${footerExplore()}${footerServices()}<div class="footer-editorial-cta">${footerCTA("Let's talk about your project.")}</div></div>`,
+  minimal:`<div class="footer-minimal-main">${footerBrand()}${footerInline()}</div>`,
+  bold:`<div class="footer-bold-poster">${footerCTA("LET'S GET TO WORK.","Start a project.")}</div><div class="footer-bold-nav">${footerBrand()}${footerInline()}</div>`,
+  noir:`<div class="footer-noir-main"><div class="footer-noir-intro">${footerBrand("mark")}${footerCTA("Make something memorable.")}</div><div class="footer-noir-links">${footerExplore()}${footerServices()}</div></div>`,
+  gallery:`<div class="footer-gallery-main">${footerArt()}<div class="footer-gallery-info">${footerBrand()}${footerExplore()}<a class="quiet-link" href="#contact">Get in touch</a></div></div>`,
+  monogram:`<div class="footer-monogram-main"><div class="footer-seal" aria-hidden="true">${initials}</div>${footerBrand()}${footerInline()}<a class="quiet-link" href="#contact">Get in touch</a></div>`,
+  pop:`<div class="footer-pop-main"><div class="footer-pop-brand">${footerBrand("symbol")}${footerInline()}</div><div class="footer-pop-cta">${footerCTA("Good things start here.","Say hello")}</div></div>`,
+  grid:`<div class="footer-grid-main"><div class="footer-grid-brand">${footerBrand()}</div><div class="footer-grid-links">${footerExplore()}</div><div class="footer-grid-services">${footerServices()}</div><div class="footer-grid-cta">${footerCTA("Have a project?")}</div></div>`,
+  horizon:`<div class="footer-horizon-banner">${footerArt()}${footerCTA("Let's make it happen.")}</div><div class="footer-horizon-main">${footerBrand()}${footerInline()}</div>`,
+  blueprint:`<div class="footer-blueprint-main"><div class="footer-blueprint-brand">${footerBrand("technical")}<a class="demo-button" href="#contact">Get in touch</a></div>${footerExplore()}${footerServices()}</div>`
+ };
+ const footer=`<footer class="demo-footer footer-${s.id}">${footers[s.id]}${footerMeta}</footer>`;
+ document.querySelector("#root").innerHTML=nav+h[s.id]+orders[s.id]+contact+footer+`<dialog id="work-dialog"><div id="dialog-body"></div><button class="demo-button" id="close-dialog" type="button">Close</button></dialog>`;
+ // The actual navigation height is subtracted from the full-screen hero, rather
+ // than assuming every style has an identical header or mobile safe area.
+ const header=document.querySelector(".demo-nav");
+ const updateHeaderHeight=()=>document.body.style.setProperty("--nav",header.offsetHeight+"px");
+ updateHeaderHeight();
+ new ResizeObserver(updateHeaderHeight).observe(header);
+ document.querySelectorAll(".mobile-menu nav a").forEach(a=>a.addEventListener("click",()=>a.closest("details").open=false));
  document.querySelectorAll(".service-link").forEach(a=>a.addEventListener("click",()=>document.querySelector("#sample-service").value=a.dataset.service));
  document.querySelectorAll(".detail-button").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.detail),a=r.services[i];document.querySelector("#dialog-body").innerHTML=`<img src="${img}" alt=""><p class="kicker">Example project</p><h2>${esc(a)}</h2><p>Replace this example with a real case study, images, project details or outcomes that you have permission to share.</p>`;document.querySelector("#work-dialog").showModal()}));
  document.querySelector("#close-dialog").addEventListener("click",()=>document.querySelector("#work-dialog").close());
